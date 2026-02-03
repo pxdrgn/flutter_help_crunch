@@ -3,13 +3,20 @@ import 'package:flutter_help_crunch/src/messages.g.dart';
 import 'package:flutter_help_crunch/src/models/fhc_configuration.dart';
 
 class FlutterHelpCrunchImplement implements FlutterHelpCrunchPlatform {
-  final FlutterHelpCrunchApi _api = FlutterHelpCrunchApi();
+  final FlutterHelpCrunchApi _api;
+
+  /// Default constructor uses the real FlutterHelpCrunchApi
+  FlutterHelpCrunchImplement() : _api = FlutterHelpCrunchApi();
+
+  /// Constructor for testing that allows API injection
+  FlutterHelpCrunchImplement.withApi(this._api);
+
   @override
   Future<void> initialize(
       {required FHCConfiguration configuration,
       required FHCUser user,
       FHCTheme? theme}) async {
-    _api.initialize(
+    await _api.initialize(
         configuration: configuration.toMessage(),
         user: user.toMessage(),
         theme: theme?.toMessage());
@@ -17,13 +24,13 @@ class FlutterHelpCrunchImplement implements FlutterHelpCrunchPlatform {
 
   @override
   Future<void> logout() async {
-    _api.logout();
+    await _api.logout();
   }
 
   @override
   Future<void> sendMessage(
       {required String message, required bool isForceNewChat}) async {
-    _api.sendMessage(message: message, isForceNewChat: isForceNewChat);
+    await _api.sendMessage(message: message, isForceNewChat: isForceNewChat);
   }
 
   @override
@@ -33,6 +40,6 @@ class FlutterHelpCrunchImplement implements FlutterHelpCrunchPlatform {
 
   @override
   Future<void> updateUser({required FHCUser user}) async {
-    _api.updateUser(user: user.toMessage());
+    await _api.updateUser(user: user.toMessage());
   }
 }

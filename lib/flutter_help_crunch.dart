@@ -1,11 +1,21 @@
-import 'package:flutter_help_crunch/flutter_help_crunch.dart';
-import 'package:flutter_help_crunch/src/flutter_help_crunch_implement.dart';
 import 'package:flutter_help_crunch/src/flutter_help_crunch_platform_interface.dart';
+import 'package:flutter_help_crunch/src/models/fhc_configuration.dart';
 
 export 'src/models/fhc_configuration.dart';
 
 class FlutterHelpCrunch {
-  final FlutterHelpCrunchPlatform _platform = FlutterHelpCrunchImplement();
+  late final FlutterHelpCrunchPlatform _platform;
+
+  /// Creates a FlutterHelpCrunch instance with the default platform implementation
+  FlutterHelpCrunch() {
+    _platform = FlutterHelpCrunchPlatform.instance;
+  }
+
+  /// Creates a FlutterHelpCrunch instance with a custom platform implementation
+  /// Useful for testing
+  FlutterHelpCrunch.withPlatform(FlutterHelpCrunchPlatform platform) {
+    _platform = platform;
+  }
 
   /// Initializes the HelpCrunch SDK with the given [configuration], [user],
   /// and optional [theme].
@@ -29,7 +39,7 @@ class FlutterHelpCrunch {
   /// After calling this method, the current session will be cleared,
   /// and a new user must be initialized before performing further actions.
   Future<void> logout() async {
-    _platform.logout();
+    await _platform.logout();
   }
 
   /// Sends a message to HelpCrunch support.
@@ -41,7 +51,7 @@ class FlutterHelpCrunch {
   ///
   Future<void> sendMessage(
       {required String message, required bool isForceNewChat}) async {
-    _platform.sendMessage(message: message, isForceNewChat: isForceNewChat);
+    await _platform.sendMessage(message: message, isForceNewChat: isForceNewChat);
   }
 
   /// Displays the HelpCrunch chat screen.
@@ -59,6 +69,6 @@ class FlutterHelpCrunch {
   ///
   /// - [user]: The updated user information.
   Future<void> updateUser({required FHCUser user}) async {
-    _platform.updateUser(user: user);
+    await _platform.updateUser(user: user);
   }
 }

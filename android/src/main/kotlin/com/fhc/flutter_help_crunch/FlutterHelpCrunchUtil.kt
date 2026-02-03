@@ -1,13 +1,10 @@
 package com.fhc.flutter_help_crunch
 
 import ThemeMessage
-import android.graphics.Color
-import androidx.annotation.ColorInt
 import com.helpcrunch.library.core.options.theme.HCAvatarTheme
 import com.helpcrunch.library.core.options.theme.HCChatAreaTheme
 import com.helpcrunch.library.core.options.theme.HCMessageAreaTheme
 import com.helpcrunch.library.core.options.theme.HCPreChatTheme
-import com.helpcrunch.library.core.options.theme.HCSystemAlertsTheme
 import com.helpcrunch.library.core.options.theme.HCToolbarAreaTheme
 
 class FlutterHelpCrunchUtil {

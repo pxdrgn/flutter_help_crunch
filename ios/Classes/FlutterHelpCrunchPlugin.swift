@@ -15,6 +15,7 @@ public class FlutterHelpCrunchPlugin: NSObject, FlutterPlugin, FlutterHelpCrunch
         
         let hcUser = HCSUser()
         hcUser.userId = user.id
+        hcUser.name = user.name
         hcUser.email = user.email
         hcUser.phone = user.phone
         bindTheme(theme: theme)
@@ -24,12 +25,13 @@ public class FlutterHelpCrunchPlugin: NSObject, FlutterPlugin, FlutterHelpCrunch
     func updateUser(user: UserMessage) throws {
         let hcUser = HCSUser()
         hcUser.userId = user.id
+        hcUser.name = user.name
         hcUser.email = user.email
         hcUser.phone = user.phone
         HelpCrunchSDK.HelpCrunch.update(hcUser)
     }
     
-    func showChatScreen() throws -> Bool {
+    func showChatScreen(completion: @escaping (Result<Bool, Error>) -> Void) {
         var rootVC: UIViewController?
 
            if #available(iOS 13.0, *) {
@@ -43,25 +45,25 @@ public class FlutterHelpCrunchPlugin: NSObject, FlutterPlugin, FlutterHelpCrunch
            }
 
            guard let vc = rootVC else {
-               throw NSError(
+               let error = NSError(
                    domain: "AppError",
                    code: 1,
                    userInfo: [NSLocalizedDescriptionKey: "Root view controller not found."]
                )
+               completion(.failure(error))
+               return
            }
 
         
-        var result = false
         HelpCrunch.show(from: vc) { error in
                if let error = error {
                    print("HelpCrunch error: \(error)")
+                   completion(.success(false))
                } else {
-                   result = true
                    print("HelpCrunch is on screen")
+                   completion(.success(true))
                }
         }
-        
-        return result
     }
     
     func sendMessage(message: String, isForceNewChat: Bool) throws {

@@ -14,6 +14,7 @@ abstract class FlutterHelpCrunchApi {
 
   void updateUser({required UserMessage user});
 
+  @async
   bool showChatScreen();
 
   void sendMessage({required String message, required bool isForceNewChat});

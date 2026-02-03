@@ -537,11 +537,12 @@ private open class FlutterMessagePigeonCodec : StandardMessageCodec() {
   }
 }
 
+
 /** Generated interface from Pigeon that represents a handler of messages from Flutter. */
 interface FlutterHelpCrunchApi {
   fun initialize(configuration: ConfigurationMessage, user: UserMessage, theme: ThemeMessage?)
   fun updateUser(user: UserMessage)
-  fun showChatScreen(): Boolean
+  fun showChatScreen(callback: (Result<Boolean>) -> Unit)
   fun sendMessage(message: String, isForceNewChat: Boolean)
   fun logout()
 
@@ -596,12 +597,15 @@ interface FlutterHelpCrunchApi {
         val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.flutter_help_crunch.FlutterHelpCrunchApi.showChatScreen$separatedMessageChannelSuffix", codec)
         if (api != null) {
           channel.setMessageHandler { _, reply ->
-            val wrapped: List<Any?> = try {
-              listOf(api.showChatScreen())
-            } catch (exception: Throwable) {
-              FlutterMessagePigeonUtils.wrapError(exception)
+            api.showChatScreen{ result: Result<Boolean> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(FlutterMessagePigeonUtils.wrapError(error))
+              } else {
+                val data = result.getOrNull()
+                reply.reply(FlutterMessagePigeonUtils.wrapResult(data))
+              }
             }
-            reply.reply(wrapped)
           }
         } else {
           channel.setMessageHandler(null)

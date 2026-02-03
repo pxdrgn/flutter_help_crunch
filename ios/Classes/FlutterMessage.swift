@@ -589,11 +589,12 @@ class FlutterMessagePigeonCodec: FlutterStandardMessageCodec, @unchecked Sendabl
   static let shared = FlutterMessagePigeonCodec(readerWriter: FlutterMessagePigeonCodecReaderWriter())
 }
 
+
 /// Generated protocol from Pigeon that represents a handler of messages from Flutter.
 protocol FlutterHelpCrunchApi {
   func initialize(configuration: ConfigurationMessage, user: UserMessage, theme: ThemeMessage?) throws
   func updateUser(user: UserMessage) throws
-  func showChatScreen() throws -> Bool
+  func showChatScreen(completion: @escaping (Result<Bool, Error>) -> Void)
   func sendMessage(message: String, isForceNewChat: Bool) throws
   func logout() throws
 }
@@ -639,11 +640,13 @@ class FlutterHelpCrunchApiSetup {
     let showChatScreenChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.flutter_help_crunch.FlutterHelpCrunchApi.showChatScreen\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       showChatScreenChannel.setMessageHandler { _, reply in
-        do {
-          let result = try api.showChatScreen()
-          reply(wrapResult(result))
-        } catch {
-          reply(wrapError(error))
+        api.showChatScreen { result in
+          switch result {
+          case .success(let res):
+            reply(wrapResult(res))
+          case .failure(let error):
+            reply(wrapError(error))
+          }
         }
       }
     } else {

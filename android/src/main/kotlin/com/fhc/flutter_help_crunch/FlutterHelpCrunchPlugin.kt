@@ -41,25 +41,17 @@ class FlutterHelpCrunchPlugin : FlutterPlugin, FlutterHelpCrunchApi {
     user.email?.let { hcUser.withEmail(it) }
     user.name?.let { hcUser.withName(it) }
 
-    val messageAreaTheme = HCMessageAreaTheme.Builder().applyFromTheme(theme).build()
-    val messageChatAreaTheme = HCChatAreaTheme.Builder().applyFromTheme(theme).build()
-    val preChatTheme = HCPreChatTheme.Builder().applyFromTheme(theme).build()
-    val toolbarAreaTheme = HCToolbarAreaTheme.Builder().applyFromTheme(theme).build()
-
-    var options: HCOptions? = null
-
-    if (theme != null) {
-      val hcThemeBuilder =
-              theme.primaryColor?.let { HCTheme.Builder(it.toInt()) } ?: HCTheme.Builder()
-
-      val hcTheme =
-              hcThemeBuilder
-                      .setToolbarAreaTheme(toolbarAreaTheme)
-                      .setMessageAreaTheme(messageAreaTheme)
-                      .setChatAreaTheme(messageChatAreaTheme)
-                      .setPreChatTheme(preChatTheme)
-                      .build()
-      options = HCOptions.Builder().setTheme(hcTheme).build()
+    val options = theme?.let { t ->
+      val hcThemeBuilder = t.primaryColor?.let { HCTheme.Builder(it.toInt()) } ?: HCTheme.Builder()
+      
+      val hcTheme = hcThemeBuilder
+        .setToolbarAreaTheme(HCToolbarAreaTheme.Builder().applyFromTheme(t).build())
+        .setMessageAreaTheme(HCMessageAreaTheme.Builder().applyFromTheme(t).build())
+        .setChatAreaTheme(HCChatAreaTheme.Builder().applyFromTheme(t).build())
+        .setPreChatTheme(HCPreChatTheme.Builder().applyFromTheme(t).build())
+        .build()
+      
+      HCOptions.Builder().setTheme(hcTheme).build()
     }
 
     HelpCrunch.initialize(
@@ -81,14 +73,13 @@ class FlutterHelpCrunchPlugin : FlutterPlugin, FlutterHelpCrunchApi {
     HelpCrunch.updateUser(hcUser.build())
   }
 
-  override fun showChatScreen(): Boolean {
-    var flutterResult: Boolean = false
+  override fun showChatScreen(callback: (Result<Boolean>) -> Unit) {
     HelpCrunch.showChatScreen(
             null,
             object : Callback<Any?>() {
               override fun onSuccess(result: Any?) {
                 Log.i(TAG, "onSuccess::showChatScreen")
-                flutterResult = true
+                callback(Result.success(true))
                 super.onSuccess(result)
               }
 
@@ -105,12 +96,11 @@ class FlutterHelpCrunchPlugin : FlutterPlugin, FlutterHelpCrunchApi {
                                   "onError::showChatScreen - ${FlutterHelpCrunchUtil.HelpCrunchCantOpenChat}"
                           )
                 }
+                callback(Result.success(false))
                 super.onError(message)
               }
             }
     )
-
-    return flutterResult
   }
 
   override fun sendMessage(message: String, isForceNewChat: Boolean) {

@@ -1,6 +1,4 @@
 import 'dart:io';
-
-import 'package:flutter/material.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -88,7 +86,10 @@ class _MyAppState extends State<MyApp> {
   Future<void> initHelpCrunch() async {
     _flutterHelpCrunchPlugin.initialize(
         configuration: FHCConfiguration(
-            organization: "", applicationId: -1, applicationSecret: ""),
+            organization: "ugo",
+            applicationId: 38,
+            applicationSecret:
+                "btLIkrRNKZyyjS/o8aEsi1ra8BHVIzvMXtA0Go7PWMrWProoIJQa+tXoMv9R+EWNqdBE67zW5qrIGOvQxIoIfA=="),
         user: FHCUser(id: "501990"),
         theme: _buildTheme());
   }
